@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Register - EOD Report System{% endblock %}
+{% block public_content %}
+<div class="auth-page">
+    <div class="auth-card auth-card-wide">
+        <div class="auth-brand"><i class="fa-solid fa-clipboard-list"></i> EOD Reports</div>
+        <h2>Create your student account</h2>
+        <p class="auth-subtitle">Register to start submitting your daily EOD reports.</p>
+
+        <form method="POST" action="{{ url_for('register') }}" class="form">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="name">Full Name</label>
+                    <input type="text" id="name" name="name" required value="{{ form.get('name', '') }}">
+                </div>
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" name="email" required value="{{ form.get('email', '') }}">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" required minlength="6">
+                </div>
+                <div class="form-group">
+                    <label for="confirm_password">Confirm Password</label>
+                    <input type="password" id="confirm_password" name="confirm_password" required minlength="6">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="phone">Phone Number</label>
+                    <input type="text" id="phone" name="phone" value="{{ form.get('phone', '') }}">
+                </div>
+                <div class="form-group">
+                    <label for="course">Course / Project</label>
+                    <input type="text" id="course" name="course" placeholder="e.g. B.Tech CSE" value="{{ form.get('course', '') }}">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="department">Department</label>
+                    <input type="text" id="department" name="department" value="{{ form.get('department', '') }}">
+                </div>
+                <div class="form-group">
+                    <label for="year">Year</label>
+                    <select id="year" name="year">
+                        <option value="">Select Year</option>
+                        <option value="1st Year">1st Year</option>
+                        <option value="2nd Year">2nd Year</option>
+                        <option value="3rd Year">3rd Year</option>
+                        <option value="Final Year">Final Year</option>
+                    </select>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Create Account <i class="fa-solid fa-user-plus"></i></button>
+        </form>
+
+        <p class="auth-switch">Already have an account? <a href="{{ url_for('login') }}">Login here</a></p>
+    </div>
+</div>
+{% endblock %}

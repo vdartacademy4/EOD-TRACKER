@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}EOD Report System{% endblock %}</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="{% if not current_user %}public-page{% endif %}">
+
+{% if current_user %}
+<div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <i class="fa-solid fa-clipboard-list"></i>
+            <span>EOD Reports</span>
+        </div>
+        <nav class="sidebar-nav">
+            {% if current_user.role == 'student' %}
+                <a href="{{ url_for('student_dashboard') }}" class="{{ 'active' if request.endpoint == 'student_dashboard' }}"><i class="fa-solid fa-gauge"></i><span>Dashboard</span></a>
+                <a href="{{ url_for('eod_report', report_id=None) }}" class="{{ 'active' if request.endpoint == 'eod_report' }}"><i class="fa-solid fa-square-plus"></i><span>Submit EOD Report</span></a>
+                <a href="{{ url_for('report_history') }}" class="{{ 'active' if request.endpoint == 'report_history' }}"><i class="fa-solid fa-clock-rotate-left"></i><span>Report History</span></a>
+                <a href="{{ url_for('weekly_report') }}" class="{{ 'active' if request.endpoint == 'weekly_report' }}"><i class="fa-solid fa-calendar-week"></i><span>Weekly Report</span></a>
+                <a href="{{ url_for('student_analytics') }}" class="{{ 'active' if request.endpoint == 'student_analytics' }}"><i class="fa-solid fa-chart-pie"></i><span>Analytics</span></a>
+                <a href="{{ url_for('profile') }}" class="{{ 'active' if request.endpoint == 'profile' }}"><i class="fa-solid fa-user"></i><span>Profile</span></a>
+            {% elif current_user.role == 'mentor' %}
+                <a href="{{ url_for('mentor_dashboard') }}" class="{{ 'active' if request.endpoint == 'mentor_dashboard' }}"><i class="fa-solid fa-gauge"></i><span>Dashboard</span></a>
+                <a href="{{ url_for('mentor_students') }}" class="{{ 'active' if request.endpoint == 'mentor_students' }}"><i class="fa-solid fa-user-graduate"></i><span>My Students</span></a>
+                <a href="{{ url_for('mentor_reports') }}" class="{{ 'active' if request.endpoint == 'mentor_reports' }}"><i class="fa-solid fa-file-lines"></i><span>Student Reports</span></a>
+                <a href="{{ url_for('profile') }}" class="{{ 'active' if request.endpoint == 'profile' }}"><i class="fa-solid fa-user"></i><span>Profile</span></a>
+            {% elif current_user.role == 'admin' %}
+                <a href="{{ url_for('admin_dashboard') }}" class="{{ 'active' if request.endpoint == 'admin_dashboard' }}"><i class="fa-solid fa-gauge"></i><span>Dashboard</span></a>
+                <a href="{{ url_for('manage_students') }}" class="{{ 'active' if request.endpoint == 'manage_students' }}"><i class="fa-solid fa-user-graduate"></i><span>Manage Students</span></a>
+                <a href="{{ url_for('manage_mentors') }}" class="{{ 'active' if request.endpoint == 'manage_mentors' }}"><i class="fa-solid fa-chalkboard-user"></i><span>Manage Mentors</span></a>
+                <a href="{{ url_for('admin_reports') }}" class="{{ 'active' if request.endpoint == 'admin_reports' }}"><i class="fa-solid fa-file-lines"></i><span>All EOD Reports</span></a>
+                <a href="{{ url_for('manage_users') }}" class="{{ 'active' if request.endpoint == 'manage_users' }}"><i class="fa-solid fa-users-gear"></i><span>Manage Users</span></a>
+                <a href="{{ url_for('profile') }}" class="{{ 'active' if request.endpoint == 'profile' }}"><i class="fa-solid fa-user"></i><span>Profile</span></a>
+            {% endif %}
+        </nav>
+        <div class="sidebar-footer">
+            <a href="{{ url_for('logout') }}"><i class="fa-solid fa-right-from-bracket"></i><span>Logout</span></a>
+        </div>
+    </aside>
+
+    <div class="main-area">
+        <!-- Top navbar -->
+        <header class="topbar">
+            <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu"><i class="fa-solid fa-bars"></i></button>
+            <div class="topbar-title">{% block page_title %}Dashboard{% endblock %}</div>
+            <div class="topbar-right">
+                <div class="notif-wrap">
+                    <button class="icon-btn" id="notifToggle" aria-label="Notifications">
+                        <i class="fa-solid fa-bell"></i>
+                        {% if unread_notifications > 0 %}<span class="badge-dot">{{ unread_notifications }}</span>{% endif %}
+                    </button>
+                    <div class="notif-dropdown" id="notifDropdown">
+                        <div class="notif-header">Notifications</div>
+                        {% if notifications_list is defined and notifications_list %}
+                            {% for n in notifications_list %}
+                            <div class="notif-item {{ 'unread' if not n.is_read }}">
+                                <strong>{{ n.title }}</strong>
+                                <p>{{ n.message }}</p>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="notif-empty">You're all caught up!</div>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="user-chip">
+                    <div class="avatar">{{ current_user.name[0]|upper }}</div>
+                    <div class="user-chip-text">
+                        <span class="u-name">{{ current_user.name }}</span>
+                        <span class="u-role">{{ current_user.role|capitalize }}</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="content">
+            {% include 'partials/flash.html' %}
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+</div>
+{% else %}
+    {% include 'partials/flash.html' %}
+    {% block public_content %}{% endblock %}
+{% endif %}
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

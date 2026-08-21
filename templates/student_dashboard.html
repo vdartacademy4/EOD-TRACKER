@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% import "partials/status_badge.html" as sb %}
+{% block title %}Student Dashboard{% endblock %}
+{% block page_title %}Student Dashboard{% endblock %}
+{% block content %}
+
+<div class="welcome-banner">
+    <div>
+        <h2>Welcome back, {{ current_user.name }} 👋</h2>
+        <p>Here's a summary of your EOD reporting progress.</p>
+    </div>
+    <a href="{{ url_for('eod_report', report_id=None) }}" class="btn btn-primary btn-lg">
+        <i class="fa-solid fa-square-plus"></i> Submit EOD Report
+    </a>
+</div>
+
+{% if not today_report %}
+<div class="alert-banner">
+    <i class="fa-solid fa-triangle-exclamation"></i>
+    You haven't submitted today's EOD report yet.
+    <a href="{{ url_for('eod_report', report_id=None) }}">Submit it now &rarr;</a>
+</div>
+{% endif %}
+
+<div class="stat-grid">
+    <div class="stat-card">
+        <div class="stat-icon icon-blue"><i class="fa-solid fa-file-lines"></i></div>
+        <div><span class="stat-value">{{ total_reports }}</span><span class="stat-label">Total Reports</span></div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon icon-orange"><i class="fa-solid fa-hourglass-half"></i></div>
+        <div><span class="stat-value">{{ submitted }}</span><span class="stat-label">Submitted</span></div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon icon-green"><i class="fa-solid fa-circle-check"></i></div>
+        <div><span class="stat-value">{{ reviewed }}</span><span class="stat-label">Reviewed</span></div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon icon-purple"><i class="fa-solid fa-clock"></i></div>
+        <div><span class="stat-value">{{ avg_hours }}h</span><span class="stat-label">Avg. Hours/Day</span></div>
+    </div>
+</div>
+
+<div class="progress-block">
+    <div class="progress-label"><span>Overall Progress</span><span>{{ progress_percentage }}%</span></div>
+    <div class="progress-bar"><div class="progress-fill" style="width: {{ progress_percentage }}%;"></div></div>
+</div>
+
+<div class="grid-2col">
+    <div class="panel">
+        <div class="panel-header"><h3>Weekly Progress (Hours Worked)</h3></div>
+        <canvas id="weeklyChart" height="180"></canvas>
+    </div>
+
+    <div class="panel">
+        <div class="panel-header"><h3>Recent Mentor Feedback</h3></div>
+        {% if recent_feedback %}
+            <ul class="feedback-list">
+            {% for f in recent_feedback %}
+                <li>
+                    <div class="feedback-top">
+                        <strong>{{ f.mentor_name }}</strong>
+                        <span class="stars">{% for i in range(f.rating or 0) %}★{% endfor %}{% for i in range(5 - (f.rating or 0)) %}☆{% endfor %}</span>
+                    </div>
+                    <p>{{ f.feedback_text }}</p>
+                    <span class="feedback-date">Report: {{ f.report_date }}</span>
+                </li>
+            {% endfor %}
+            </ul>
+        {% else %}
+            <p class="empty-msg">No feedback yet. Keep submitting your reports!</p>
+        {% endif %}
+    </div>
+</div>
+
+<div class="panel">
+    <div class="panel-header">
+        <h3>Recent Reports</h3>
+        <a href="{{ url_for('report_history') }}" class="link-more">View all <i class="fa-solid fa-arrow-right"></i></a>
+    </div>
+    <div class="table-wrap">
+    <table class="data-table">
+        <thead><tr><th>Date</th><th>Tasks</th><th>Hours</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+        {% for r in recent_reports %}
+            <tr>
+                <td>{{ r.report_date }}</td>
+                <td class="truncate">{{ r.tasks }}</td>
+                <td>{{ r.hours_worked }}h</td>
+                <td>{{ sb.badge(r.status) }}</td>
+                <td><a href="{{ url_for('student_report_details', report_id=r.id) }}" class="btn btn-sm btn-outline">View</a></td>
+            </tr>
+        {% else %}
+            <tr><td colspan="5" class="empty-msg">No reports submitted yet.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    </div>
+</div>
+
+{% endblock %}
+{% block scripts %}
+<script>
+new Chart(document.getElementById('weeklyChart'), {
+    type: 'bar',
+    data: {
+        labels: {{ chart_labels|tojson }},
+        datasets: [{
+            label: 'Hours Worked',
+            data: {{ chart_hours|tojson }},
+            backgroundColor: '#4f6df5',
+            borderRadius: 6,
+        }]
+    },
+    options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+});
+</script>
+{% endblock %}

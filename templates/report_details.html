@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% import "partials/status_badge.html" as sb %}
+{% block title %}Report Details{% endblock %}
+{% block page_title %}Report Details{% endblock %}
+{% block content %}
+
+<a href="{{ back_url }}" class="link-back"><i class="fa-solid fa-arrow-left"></i> Back</a>
+
+<div class="panel">
+    <div class="report-detail-header">
+        <div>
+            <h3>EOD Report &mdash; {{ report.report_date }}</h3>
+            {% if student %}<p class="muted">Student: {{ student.name }} ({{ student.email }})</p>{% endif %}
+        </div>
+        {{ sb.badge(report.status) }}
+    </div>
+
+    <div class="detail-grid">
+        <div class="detail-item"><span>Hours Worked</span><strong>{{ report.hours_worked }}h</strong></div>
+        <div class="detail-item"><span>Technologies Used</span><strong>{{ report.technologies or '—' }}</strong></div>
+        <div class="detail-item"><span>Mentor Assistance Required</span><strong>{{ report.mentor_help or '—' }}</strong></div>
+        <div class="detail-item"><span>Last Updated</span><strong>{{ report.updated_at }}</strong></div>
+    </div>
+
+    <div class="detail-section"><h4>Today's Tasks</h4><p>{{ report.tasks }}</p></div>
+    <div class="detail-section"><h4>Tasks Completed</h4><p>{{ report.completed_tasks or '—' }}</p></div>
+    <div class="detail-section"><h4>Tasks Pending</h4><p>{{ report.pending_tasks or '—' }}</p></div>
+    <div class="detail-section"><h4>What I Learned Today</h4><p>{{ report.learning or '—' }}</p></div>
+    <div class="detail-section"><h4>Problems / Challenges Faced</h4><p>{{ report.challenges or '—' }}</p></div>
+    <div class="detail-section"><h4>How the Problem Was Solved</h4><p>{{ report.solution or '—' }}</p></div>
+    <div class="detail-section"><h4>Tomorrow's Plan</h4><p>{{ report.tomorrow_plan or '—' }}</p></div>
+    <div class="detail-section"><h4>Additional Notes</h4><p>{{ report.additional_notes or '—' }}</p></div>
+</div>
+
+<div class="panel">
+    <div class="panel-header"><h3>Mentor Feedback</h3></div>
+    {% if feedback_list %}
+        <ul class="feedback-list">
+        {% for f in feedback_list %}
+            <li>
+                <div class="feedback-top">
+                    <strong>{{ f.mentor_name }}</strong>
+                    <span class="stars">{% for i in range(f.rating or 0) %}★{% endfor %}{% for i in range(5 - (f.rating or 0)) %}☆{% endfor %}</span>
+                </div>
+                <p>{{ f.feedback_text }}</p>
+                <span class="feedback-date">{{ f.created_at }}</span>
+            </li>
+        {% endfor %}
+        </ul>
+    {% else %}
+        <p class="empty-msg">No feedback has been given on this report yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

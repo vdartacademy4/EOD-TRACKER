@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+{% import "partials/status_badge.html" as sb %}
+
+{% block title %}
+    {% if mode == 'students' %}My Students
+    {% elif mode == 'reports' %}Student Reports
+    {% else %}All EOD Reports{% endif %}
+{% endblock %}
+
+{% block page_title %}
+    {% if mode == 'students' %}My Students
+    {% elif mode == 'reports' %}Student Reports
+    {% else %}All EOD Reports{% endif %}
+{% endblock %}
+
+{% block content %}
+
+{% if mode == 'students' %}
+<div class="panel">
+    <form method="GET" class="filter-bar">
+        <div class="form-group search-group">
+            <label>Search</label>
+            <input type="text" name="q" value="{{ search }}" placeholder="Search by name, ID or course...">
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm">Search</button>
+        {% if search %}<a href="{{ url_for('mentor_students') }}" class="btn btn-outline btn-sm">Clear</a>{% endif %}
+    </form>
+    <div class="table-wrap">
+    <table class="data-table">
+        <thead><tr><th>Student ID</th><th>Name</th><th>Email</th><th>Course</th><th>Year</th><th>Actions</th></tr></thead>
+        <tbody>
+        {% for s in students %}
+            <tr>
+                <td>{{ s.code }}</td>
+                <td>{{ s.name }}</td>
+                <td>{{ s.email }}</td>
+                <td>{{ s.course or '—' }}</td>
+                <td>{{ s.year or '—' }}</td>
+                <td><a href="{{ url_for('mentor_reports', student=s.id) }}" class="btn btn-sm btn-outline">View Reports</a></td>
+            </tr>
+        {% else %}
+            <tr><td colspan="6" class="empty-msg">No students assigned to you yet.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    </div>
+</div>
+
+{% elif mode == 'reports' %}
+<div class="panel">
+    <form method="GET" class="filter-bar">
+        <div class="form-group">
+            <label>Student</label>
+            <select name="student" onchange="this.form.submit()">
+                <option value="">All Students</option>
+                {% for s in students %}
+                <option value="{{ s.id }}" {{ 'selected' if student_filter|string == s.id|string }}>{{ s.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Status</label>
+            <select name="status" onchange="this.form.submit()">
+                <option value="">All Statuses</option>
+                {% for st in ['Pending', 'Submitted', 'Reviewed', 'Requires Improvement'] %}
+                <option value="{{ st }}" {{ 'selected' if status_filter == st }}>{{ st }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Date</label>
+            <input type="date" name="date" value="{{ date_filter }}" onchange="this.form.submit()">
+        </div>
+        {% if student_filter or status_filter or date_filter %}
+        <a href="{{ url_for('mentor_reports') }}" class="btn btn-outline btn-sm">Clear Filters</a>
+        {% endif %}
+    </form>
+
+    <div class="table-wrap">
+    <table class="data-table">
+        <thead><tr><th>Student</th><th>Date</th><th>Hours</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+        {% for r in reports %}
+            <tr>
+                <td>{{ r.student_name }}</td>
+                <td>{{ r.report_date }}</td>
+                <td>{{ r.hours_worked }}h</td>
+                <td>{{ sb.badge(r.status) }}</td>
+                <td class="actions-cell">
+                    <a href="{{ url_for('mentor_report_details', report_id=r.id) }}" class="btn btn-sm btn-outline">View</a>
+                    <a href="{{ url_for('review_report', report_id=r.id) }}" class="btn btn-sm btn-primary">Review</a>
+                    <a href="{{ url_for('give_feedback', report_id=r.id) }}" class="btn btn-sm btn-success">Feedback</a>
+                </td>
+            </tr>
+        {% else %}
+            <tr><td colspan="5" class="empty-msg">No reports found.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    </div>
+
+    {% if total_pages > 1 %}
+    <div class="pagination">
+        {% for p in range(1, total_pages + 1) %}
+        <a href="{{ url_for('mentor_reports', page=p, student=student_filter, status=status_filter, date=date_filter) }}"
+           class="{{ 'active' if p == page }}">{{ p }}</a>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+
+{% else %}
+<div class="panel">
+    <form method="GET" class="filter-bar">
+        <div class="form-group">
+            <label>Status</label>
+            <select name="status" onchange="this.form.submit()">
+                <option value="">All Statuses</option>
+                {% for st in ['Pending', 'Submitted', 'Reviewed', 'Requires Improvement'] %}
+                <option value="{{ st }}" {{ 'selected' if status_filter == st }}>{{ st }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Course</label>
+            <select name="course" onchange="this.form.submit()">
+                <option value="">All Courses</option>
+                {% for c in courses %}
+                <option value="{{ c.course }}" {{ 'selected' if course_filter == c.course }}>{{ c.course }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Date</label>
+            <input type="date" name="date" value="{{ date_filter }}" onchange="this.form.submit()">
+        </div>
+        {% if status_filter or course_filter or date_filter %}
+        <a href="{{ url_for('admin_reports') }}" class="btn btn-outline btn-sm">Clear Filters</a>
+        {% endif %}
+    </form>
+
+    <div class="table-wrap">
+    <table class="data-table">
+        <thead><tr><th>Student</th><th>Course</th><th>Date</th><th>Hours</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+        {% for r in reports %}
+            <tr>
+                <td>{{ r.student_name }}</td>
+                <td>{{ r.course or '—' }}</td>
+                <td>{{ r.report_date }}</td>
+                <td>{{ r.hours_worked }}h</td>
+                <td>{{ sb.badge(r.status) }}</td>
+                <td><a href="{{ url_for('admin_report_details', report_id=r.id) }}" class="btn btn-sm btn-outline">View</a></td>
+            </tr>
+        {% else %}
+            <tr><td colspan="6" class="empty-msg">No reports found.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    </div>
+
+    {% if total_pages > 1 %}
+    <div class="pagination">
+        {% for p in range(1, total_pages + 1) %}
+        <a href="{{ url_for('admin_reports', page=p, status=status_filter, course=course_filter, date=date_filter) }}"
+           class="{{ 'active' if p == page }}">{{ p }}</a>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+{% endif %}
+
+{% endblock %}

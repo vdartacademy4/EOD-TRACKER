@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Analytics{% endblock %}
+{% block page_title %}My Analytics{% endblock %}
+{% block content %}
+
+<div class="grid-2col">
+    <div class="panel">
+        <div class="panel-header"><h3>Reports by Status</h3></div>
+        <canvas id="statusChart" height="200"></canvas>
+    </div>
+    <div class="panel">
+        <div class="panel-header"><h3>Monthly Submissions</h3></div>
+        <canvas id="monthlyChart" height="200"></canvas>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+new Chart(document.getElementById('statusChart'), {
+    type: 'doughnut',
+    data: {
+        labels: {{ labels|tojson }},
+        datasets: [{ data: {{ values|tojson }}, backgroundColor: ['#f5a623','#4f6df5','#28c76f','#ea5455'] }]
+    },
+    options: { responsive: true }
+});
+new Chart(document.getElementById('monthlyChart'), {
+    type: 'line',
+    data: {
+        labels: {{ month_labels|tojson }},
+        datasets: [{ label: 'Reports Submitted', data: {{ month_values|tojson }}, borderColor: '#4f6df5', backgroundColor: 'rgba(79,109,245,0.15)', fill: true, tension: 0.35 }]
+    },
+    options: { responsive: true, scales: { y: { beginAtZero: true } } }
+});
+</script>
+{% endblock %}

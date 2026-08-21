@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Give Feedback{% endblock %}
+{% block page_title %}Give Feedback{% endblock %}
+{% block content %}
+
+<a href="{{ url_for('mentor_report_details', report_id=report.id) }}" class="link-back"><i class="fa-solid fa-arrow-left"></i> Back to report</a>
+
+<div class="panel form-panel">
+    <div class="panel-header"><h3>Feedback for {{ student.name }} &mdash; {{ report.report_date }}</h3></div>
+    <form method="POST" class="form">
+        <div class="form-group">
+            <label>Rating</label>
+            <select name="rating" required>
+                <option value="">Select a rating</option>
+                <option value="5">★★★★★ — Excellent</option>
+                <option value="4">★★★★☆ — Good</option>
+                <option value="3">★★★☆☆ — Satisfactory</option>
+                <option value="2">★★☆☆☆ — Needs Improvement</option>
+                <option value="1">★☆☆☆☆ — Poor</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Feedback</label>
+            <textarea name="feedback_text" rows="5" required placeholder="Write constructive feedback for the student..."></textarea>
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Submit Feedback <i class="fa-solid fa-paper-plane"></i></button>
+        </div>
+    </form>
+</div>
+
+<div class="panel">
+    <div class="panel-header"><h3>Previous Feedback</h3></div>
+    {% if feedback_list %}
+        <ul class="feedback-list">
+        {% for f in feedback_list %}
+            <li>
+                <div class="feedback-top">
+                    <strong>{{ f.mentor_name }}</strong>
+                    <span class="stars">{% for i in range(f.rating or 0) %}★{% endfor %}{% for i in range(5 - (f.rating or 0)) %}☆{% endfor %}</span>
+                </div>
+                <p>{{ f.feedback_text }}</p>
+                <span class="feedback-date">{{ f.created_at }}</span>
+            </li>
+        {% endfor %}
+        </ul>
+    {% else %}
+        <p class="empty-msg">No feedback given yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

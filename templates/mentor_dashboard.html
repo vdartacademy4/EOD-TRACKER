@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% import "partials/status_badge.html" as sb %}
+{% block title %}Mentor Dashboard{% endblock %}
+{% block page_title %}Mentor Dashboard{% endblock %}
+{% block content %}
+
+<div class="welcome-banner">
+    <div>
+        <h2>Welcome, {{ current_user.name }} 👋</h2>
+        <p>Here's what's happening with your students today.</p>
+    </div>
+</div>
+
+<div class="stat-grid">
+    <div class="stat-card"><div class="stat-icon icon-blue"><i class="fa-solid fa-user-graduate"></i></div>
+        <div><span class="stat-value">{{ total_students }}</span><span class="stat-label">Assigned Students</span></div></div>
+    <div class="stat-card"><div class="stat-icon icon-green"><i class="fa-solid fa-file-circle-check"></i></div>
+        <div><span class="stat-value">{{ submitted_today }}</span><span class="stat-label">Submitted Today</span></div></div>
+    <div class="stat-card"><div class="stat-icon icon-orange"><i class="fa-solid fa-hourglass-half"></i></div>
+        <div><span class="stat-value">{{ waiting_review }}</span><span class="stat-label">Waiting Review</span></div></div>
+    <div class="stat-card"><div class="stat-icon icon-purple"><i class="fa-solid fa-circle-check"></i></div>
+        <div><span class="stat-value">{{ reviewed }}</span><span class="stat-label">Reviewed</span></div></div>
+</div>
+
+<div class="grid-2col">
+    <div class="panel">
+        <div class="panel-header"><h3>Reports Submitted (Last 7 Days)</h3></div>
+        <canvas id="mentorChart" height="180"></canvas>
+    </div>
+    <div class="panel">
+        <div class="panel-header"><h3>Students Needing Attention</h3></div>
+        {% if students_needing_attention %}
+        <ul class="attention-list">
+            {% for s in students_needing_attention %}
+            <li><i class="fa-solid fa-circle-exclamation"></i> <strong>{{ s.name }}</strong> <span class="muted">({{ s.code }})</span> hasn't submitted today's report.</li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p class="empty-msg">All students are up to date today. 🎉</p>
+        {% endif %}
+    </div>
+</div>
+
+<div class="panel">
+    <div class="panel-header">
+        <h3>Recent Student Reports</h3>
+        <a href="{{ url_for('mentor_reports') }}" class="link-more">View all <i class="fa-solid fa-arrow-right"></i></a>
+    </div>
+    <div class="table-wrap">
+    <table class="data-table">
+        <thead><tr><th>Student</th><th>Date</th><th>Hours</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+        {% for r in recent_reports %}
+            <tr>
+                <td>{{ r.student_name }}</td>
+                <td>{{ r.report_date }}</td>
+                <td>{{ r.hours_worked }}h</td>
+                <td>{{ sb.badge(r.status) }}</td>
+                <td class="actions-cell">
+                    <a href="{{ url_for('mentor_report_details', report_id=r.id) }}" class="btn btn-sm btn-outline">View</a>
+                    <a href="{{ url_for('review_report', report_id=r.id) }}" class="btn btn-sm btn-primary">Review</a>
+                </td>
+            </tr>
+        {% else %}
+            <tr><td colspan="5" class="empty-msg">No reports yet.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+new Chart(document.getElementById('mentorChart'), {
+    type: 'bar',
+    data: { labels: {{ chart_labels|tojson }}, datasets: [{ label: 'Reports', data: {{ chart_counts|tojson }}, backgroundColor: '#28c76f', borderRadius: 6 }] },
+    options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } }
+});
+</script>
+{% endblock %}

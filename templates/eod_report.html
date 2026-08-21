@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if editing_report else 'Submit' }} EOD Report{% endblock %}
+{% block page_title %}{{ 'Edit' if editing_report else 'Submit' }} EOD Report{% endblock %}
+{% block content %}
+
+<div class="panel form-panel">
+    <form method="POST" class="form" novalidate>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="report_date">Report Date *</label>
+                <input type="date" id="report_date" name="report_date" required
+                       value="{{ report.report_date if report and report.report_date else '' }}"
+                       max="{{ today }}">
+            </div>
+            <div class="form-group">
+                <label for="hours_worked">Hours Worked *</label>
+                <input type="number" step="0.5" min="0" max="24" id="hours_worked" name="hours_worked" required
+                       value="{{ report.hours_worked if report else '' }}">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="tasks">Today's Tasks *</label>
+            <textarea id="tasks" name="tasks" rows="3" required>{{ report.tasks if report else '' }}</textarea>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="completed_tasks">Tasks Completed</label>
+                <textarea id="completed_tasks" name="completed_tasks" rows="3">{{ report.completed_tasks if report else '' }}</textarea>
+            </div>
+            <div class="form-group">
+                <label for="pending_tasks">Tasks Pending</label>
+                <textarea id="pending_tasks" name="pending_tasks" rows="3">{{ report.pending_tasks if report else '' }}</textarea>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="technologies">Technologies / Tools Used</label>
+            <input type="text" id="technologies" name="technologies" placeholder="e.g. Python, Flask, SQLite"
+                   value="{{ report.technologies if report else '' }}">
+        </div>
+
+        <div class="form-group">
+            <label for="learning">What I Learned Today</label>
+            <textarea id="learning" name="learning" rows="3">{{ report.learning if report else '' }}</textarea>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="challenges">Problems / Challenges Faced</label>
+                <textarea id="challenges" name="challenges" rows="3">{{ report.challenges if report else '' }}</textarea>
+            </div>
+            <div class="form-group">
+                <label for="solution">How the Problem Was Solved</label>
+                <textarea id="solution" name="solution" rows="3">{{ report.solution if report else '' }}</textarea>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="mentor_help">Mentor Assistance Required</label>
+            <select id="mentor_help" name="mentor_help">
+                <option value="No" {{ 'selected' if report and report.mentor_help == 'No' }}>No</option>
+                <option value="Yes" {{ 'selected' if report and report.mentor_help == 'Yes' }}>Yes</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="tomorrow_plan">Tomorrow's Plan</label>
+            <textarea id="tomorrow_plan" name="tomorrow_plan" rows="3">{{ report.tomorrow_plan if report else '' }}</textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="additional_notes">Additional Notes</label>
+            <textarea id="additional_notes" name="additional_notes" rows="2">{{ report.additional_notes if report else '' }}</textarea>
+        </div>
+
+        <div class="form-actions">
+            <a href="{{ url_for('report_history') }}" class="btn btn-outline">Cancel</a>
+            <button type="submit" class="btn btn-primary">
+                {{ 'Update Report' if editing_report else 'Submit Report' }} <i class="fa-solid fa-paper-plane"></i>
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

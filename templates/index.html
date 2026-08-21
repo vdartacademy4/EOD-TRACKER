@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}EOD Report System - Home{% endblock %}
+{% block public_content %}
+<div class="landing">
+    <nav class="landing-nav">
+        <div class="landing-brand"><i class="fa-solid fa-clipboard-list"></i> EOD Reports</div>
+        <div class="landing-nav-links">
+            <a href="{{ url_for('login') }}" class="btn btn-outline">Login</a>
+            <a href="{{ url_for('register') }}" class="btn btn-primary">Register</a>
+        </div>
+    </nav>
+
+    <section class="landing-hero">
+        <div class="landing-hero-text">
+            <h1>Student Daily Report<br>Management System</h1>
+            <p>Submit End-of-Day reports, get mentor feedback, and track learning progress —
+               all in one clean, modern dashboard built for internships and college programs.</p>
+            <div class="landing-hero-actions">
+                <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg">Get Started <i class="fa-solid fa-arrow-right"></i></a>
+                <a href="{{ url_for('login') }}" class="btn btn-outline btn-lg">I already have an account</a>
+            </div>
+        </div>
+        <div class="landing-hero-art">
+            <i class="fa-solid fa-chalkboard-user"></i>
+        </div>
+    </section>
+
+    <section class="landing-features">
+        <div class="feature-card">
+            <i class="fa-solid fa-file-pen"></i>
+            <h3>For Students</h3>
+            <p>Submit daily EOD reports, track hours worked, view mentor feedback and monitor weekly progress.</p>
+        </div>
+        <div class="feature-card">
+            <i class="fa-solid fa-user-check"></i>
+            <h3>For Mentors</h3>
+            <p>Review assigned students' reports, leave feedback and ratings, and spot students who need attention.</p>
+        </div>
+        <div class="feature-card">
+            <i class="fa-solid fa-chart-line"></i>
+            <h3>For Admins</h3>
+            <p>Manage students and mentors, assign mentorships, and monitor system-wide analytics with live charts.</p>
+        </div>
+    </section>
+
+    <section class="landing-demo">
+        <h2>Demo Credentials</h2>
+        <div class="demo-grid">
+            <div class="demo-card"><strong>Admin</strong><span>admin@example.com</span><span>admin123</span></div>
+            <div class="demo-card"><strong>Mentor</strong><span>mentor@example.com</span><span>mentor123</span></div>
+            <div class="demo-card"><strong>Student</strong><span>student@example.com</span><span>student123</span></div>
+        </div>
+        <p class="demo-note">These are development/demo accounts created automatically when the database is initialized.</p>
+    </section>
+
+    <footer class="landing-footer">
+        <p>&copy; 2026 EOD Student Daily Report Management System — Built with Flask &amp; SQLite.</p>
+    </footer>
+</div>
+{% endblock %}

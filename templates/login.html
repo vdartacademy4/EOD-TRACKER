@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Login - EOD Report System{% endblock %}
+{% block public_content %}
+<div class="auth-page">
+    <div class="auth-card">
+        <div class="auth-brand"><i class="fa-solid fa-clipboard-list"></i> EOD Reports</div>
+        <h2>Welcome back</h2>
+        <p class="auth-subtitle">Log in to access your dashboard.</p>
+
+        <form method="POST" action="{{ url_for('login') }}" class="form">
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input type="email" id="email" name="email" required placeholder="you@example.com" autofocus>
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required placeholder="••••••••">
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Login <i class="fa-solid fa-arrow-right-to-bracket"></i></button>
+        </form>
+
+        <p class="auth-switch">Don't have an account? <a href="{{ url_for('register') }}">Register here</a></p>
+        <p class="auth-switch"><a href="{{ url_for('index') }}"><i class="fa-solid fa-arrow-left"></i> Back to home</a></p>
+
+        <div class="demo-hint">
+            <strong>Demo logins:</strong>
+            admin@example.com / admin123 &middot;
+            mentor@example.com / mentor123 &middot;
+            student@example.com / student123
+        </div>
+    </div>
+</div>
+{% endblock %}

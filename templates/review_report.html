@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% import "partials/status_badge.html" as sb %}
+{% block title %}Review Report{% endblock %}
+{% block page_title %}Review Report{% endblock %}
+{% block content %}
+
+<a href="{{ url_for('mentor_reports') }}" class="link-back"><i class="fa-solid fa-arrow-left"></i> Back to reports</a>
+
+<div class="panel">
+    <div class="report-detail-header">
+        <div>
+            <h3>{{ student.name }}'s Report &mdash; {{ report.report_date }}</h3>
+            <p class="muted">Hours worked: {{ report.hours_worked }}h</p>
+        </div>
+        {{ sb.badge(report.status) }}
+    </div>
+
+    <div class="detail-section"><h4>Today's Tasks</h4><p>{{ report.tasks }}</p></div>
+    <div class="detail-section"><h4>Tasks Completed</h4><p>{{ report.completed_tasks or '—' }}</p></div>
+    <div class="detail-section"><h4>Tasks Pending</h4><p>{{ report.pending_tasks or '—' }}</p></div>
+    <div class="detail-section"><h4>Challenges Faced</h4><p>{{ report.challenges or '—' }}</p></div>
+    <div class="detail-section"><h4>Solution</h4><p>{{ report.solution or '—' }}</p></div>
+</div>
+
+<div class="panel form-panel">
+    <div class="panel-header"><h3>Update Report Status</h3></div>
+    <form method="POST" class="form">
+        <div class="form-group">
+            <label>Status</label>
+            <select name="status">
+                {% for st in ['Pending', 'Submitted', 'Reviewed', 'Requires Improvement'] %}
+                <option value="{{ st }}" {{ 'selected' if report.status == st }}>{{ st }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Update Status</button>
+            <a href="{{ url_for('give_feedback', report_id=report.id) }}" class="btn btn-success">Give Feedback <i class="fa-solid fa-comment-dots"></i></a>
+        </div>
+    </form>
+</div>
+
+<div class="panel">
+    <div class="panel-header"><h3>Existing Feedback</h3></div>
+    {% if feedback_list %}
+        <ul class="feedback-list">
+        {% for f in feedback_list %}
+            <li>
+                <div class="feedback-top">
+                    <strong>{{ f.mentor_name }}</strong>
+                    <span class="stars">{% for i in range(f.rating or 0) %}★{% endfor %}{% for i in range(5 - (f.rating or 0)) %}☆{% endfor %}</span>
+                </div>
+                <p>{{ f.feedback_text }}</p>
+                <span class="feedback-date">{{ f.created_at }}</span>
+            </li>
+        {% endfor %}
+        </ul>
+    {% else %}
+        <p class="empty-msg">No feedback given yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

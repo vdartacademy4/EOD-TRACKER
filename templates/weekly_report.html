@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% import "partials/status_badge.html" as sb %}
+{% block title %}Weekly Report{% endblock %}
+{% block page_title %}Weekly Report{% endblock %}
+{% block content %}
+
+<div class="panel">
+    <div class="panel-header">
+        <h3>This Week's Overview</h3>
+        <span class="muted">Total Hours: <strong>{{ total_hours }}h</strong></span>
+    </div>
+
+    <div class="weekly-grid">
+        {% for d in days %}
+        <div class="weekly-day-card {{ 'has-report' if d.report }}">
+            <div class="weekly-day-name">{{ d.date.strftime('%A') }}</div>
+            <div class="weekly-day-date">{{ d.date.strftime('%d %b %Y') }}</div>
+            {% if d.report %}
+                <div class="weekly-day-hours">{{ d.report.hours_worked }}h</div>
+                {{ sb.badge(d.report.status) }}
+                <a href="{{ url_for('student_report_details', report_id=d.report.id) }}" class="btn btn-sm btn-outline">View</a>
+            {% else %}
+                <div class="weekly-day-hours muted">No report</div>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
